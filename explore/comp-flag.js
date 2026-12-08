@@ -140,42 +140,29 @@ window.EXPLORE_COMPONENTS['flag'] = {
   letter-spacing: inherit;
   font-variant-numeric: inherit;
   font-kerning: inherit;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  caret-color: transparent;
+  color: var(--ink, #111113) !important;
+  -webkit-text-fill-color: var(--ink, #111113) !important;
+  caret-color: #2b59ea !important;
+  z-index: 2;
 }
-.ul-flag-input::selection { background: rgba(43, 89, 234, .2); }
-.ul-flag-ink { position: absolute; inset: 0; white-space: pre; pointer-events: none; }
-.ul-flag-glyphs { display: inline; }
-.ul-flag-glyph {
-  display: inline-block;
-  transition: color .4s ease, opacity .2s ease, filter .24s ease, transform .5s var(--spring);
-  @starting-style { opacity: 0; filter: blur(6px); transform: translateY(10px) scale(.6); }
-}
+.ul-flag-input::selection { background: rgba(43, 89, 234, .25); }
+.ul-flag-ink { display: none !important; }
+.ul-flag-glyphs { display: none !important; }
+.ul-flag-glyph { display: none !important; }
 .ul-flag-glyph[data-code], .ul-flag-ghost[data-code] { color: var(--ink-2); }
-.ul-flag-ghost { position: absolute; top: 0; display: inline-block; }
+.ul-flag-ghost { display: none !important; }
 .ul-flag-hint {
   position: absolute;
   left: 0;
   top: -1px;
   color: var(--ink-3);
-  transition: opacity .3s ease, filter .3s ease, transform .45s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity .2s ease, filter .2s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
 }
 @supports (font: -apple-system-body) { .ul-flag-hint { top: -2px; } }
-.ul-flag-hint[data-off] { opacity: 0; filter: blur(5px); transform: translateX(10px); transition-duration: .16s, .16s, .2s; }
-.ul-flag-caret {
-  position: absolute;
-  left: 1.5px;
-  top: 50%;
-  width: 2.5px;
-  height: 32px;
-  margin-top: -16px;
-  border-radius: 2px;
-  opacity: 0;
-  transition: translate .22s cubic-bezier(.2, .9, .25, 1), opacity .15s ease;
-}
-.ul-flag-caret[data-on] { opacity: 1; }
-.ul-flag-caret i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #2b59ea; }
+.ul-flag-hint[data-off] { opacity: 0; filter: blur(4px); pointer-events: none; }
+.ul-flag-caret { display: none !important; }
 .ul-flag-ok { flex: none; width: 26px; height: 26px; margin-left: 10px; color: #1fa85d; }
 .ul-flag-ok svg { display: block; }
 .ul-flag-ok path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .16s ease, opacity .16s ease; }
@@ -291,7 +278,10 @@ window.EXPLORE_COMPONENTS['flag'] = {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const names = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
   const nameOf = iso => names?.of(iso) ?? iso;
-  const src = iso => \`/media/flags/\${iso.toLowerCase()}.svg\`;
+  const src = iso => {
+    const code = (iso || "us").toLowerCase().trim();
+    return "https://flagcdn.com/" + code + ".svg";
+  };
   const COMMON = ["US", "GB", "TR", "DE", "FR", "JP", "BR", "CA", "IN", "ES", "IT", "MX", "AU", "KR", "NL", "CN"];
   const ALSO = { TR: "turkey", US: "usa america", GB: "uk great britain england scotland wales", AE: "uae emirates dubai", RU: "russia", KR: "korea", KP: "korea", CZ: "czech republic", NL: "holland", CI: "ivory coast", MM: "burma", CD: "dr congo", HK: "hong kong", MO: "macau", VA: "vatican", PS: "palestine", SZ: "swaziland", MK: "macedonia", CV: "cape verde", TL: "east timor" };
   const plain = text => text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -467,13 +457,35 @@ void main(){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
       return t;
     }
+    async loadSvgText(iso) {
+      const code = (iso || "us").toLowerCase().trim();
+      const urls = [
+        "https://flagcdn.com/" + code + ".svg",
+        "/media/flags/" + code + ".svg",
+        "https://mach-components-db.codalchemy.workers.dev/flags/" + code + ".svg"
+      ];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt && txt.includes("<svg")) return txt;
+          }
+        } catch (_) {}
+      }
+      if (code === "us") {
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480"><path fill="#bd3d44" d="M0 0h640v480H0"/><path stroke="#fff" stroke-width="37" d="M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640"/><path fill="#192f5d" d="M0 0h364.8v258.5H0"/></svg>';
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480"><rect width="640" height="480" fill="#2b59ea"/></svg>';
+    }
     texture(iso) {
       let made = this.textures.get(iso);
       if (!made) {
         made = (async () => {
-          const text = await (await fetch(src(iso))).text();
-          const sized = /<svg[^>]*\\swidth=/.test(text) ? text : text.replace("<svg", '<svg width="640" height="480"');
+          const text = await this.loadSvgText(iso);
+          const sized = /<svg[^>]*\swidth=/.test(text) ? text : text.replace("<svg", '<svg width="640" height="480"');
           const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml" })), img = new Image();
+          img.crossOrigin = "anonymous";
           try {
             await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
             const paper = document.createElement("canvas"); paper.width = 640; paper.height = 480;
@@ -717,7 +729,7 @@ void main(){
         row.setAttribute("aria-selected", String(item.country.iso === flag));
         row.dataset.iso = item.country.iso;
         if (top >= 0 && i >= top && i < top + 7) { row.dataset.in = ""; row.style.setProperty("--i", String(i - top)); }
-        row.innerHTML = \`<img src="\${src(item.country.iso)}" alt="" width="28" height="21" loading="lazy" decoding="async"><span class="ul-flag-name">\${item.name}</span><span class="ul-flag-dial">+\${item.country.dial}</span>\` +
+        row.innerHTML = \`<img src="\${src(item.country.iso)}" alt="" width="28" height="21" loading="lazy" decoding="async" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='/media/flags/'+(this.parentElement.dataset.iso||'').toLowerCase()+'.svg'}"><span class="ul-flag-name">\${item.name}</span><span class="ul-flag-dial">+\${item.country.dial}</span>\` +
           (item.country.iso === flag ? '<svg class="ul-flag-tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>' : "");
         frag.appendChild(row);
       });
