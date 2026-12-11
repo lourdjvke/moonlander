@@ -1,6 +1,105 @@
-Title: Mach — From conversation to URL
-Description: Deploy, monitor and design from any AI agent. 10,000+ components, 50,000+ animated icons, one prompt to live.
-URL: https://moonlander.getmach.cloud
-Routes:
-- / : Mach landing page — MCP deployment, crash observability, custom domains, AI agent integrations
-- /explore.html : Interactive UI component gallery backed by Mach Components DB with live HTML, CSS, and JS preview
+{
+  "title": "Mach — From conversation to URL & Signed APK",
+  "description": "Deploy live web apps, pull 10,000+ UI components, and compile HTML, screenshots, or prompts into signed Android APKs and Play Store AABs with 77 native bridges via Mach MCP.",
+  "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_home_1796954972466.jpg",
+  "tags": [
+    "Mach MCP",
+    "Mach APK",
+    "HTML to APK",
+    "Android AAB builder",
+    "77 native bridges",
+    "UI library",
+    "AI agent deployment"
+  ],
+  "author": "Mach",
+  "robots": "index,follow",
+  "canonical": "https://moonlander.getmach.cloud/",
+  "structuredData": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Mach",
+    "url": "https://moonlander.getmach.cloud",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, Android",
+    "description": "Deploy web apps, browse 10,000+ UI components, and build signed Android APKs and Play Store AAB bundles with 77 native hardware bridges straight from any AI agent.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  },
+  "pages": {
+    "/apk": {
+      "title": "Mach APK — Turn prompts and HTML into signed Android apps",
+      "description": "Convert HTML, screenshots, or voice rambles into signed Android APKs and Play Store AAB bundles via https://agent.getmach.cloud/mcp. Powered by 77 native bridges, not a WebView.",
+      "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_apk_1796954970583.jpg",
+      "tags": [
+        "Mach APK",
+        "HTML to APK",
+        "Signed AAB",
+        "Android Keystore",
+        "77 native bridges",
+        "Biometrics lock",
+        "Wi-Fi Direct APK"
+      ],
+      "canonical": "https://moonlander.getmach.cloud/apk.html",
+      "structuredData": {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Mach APK",
+        "url": "https://moonlander.getmach.cloud/apk.html",
+        "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_apk_1796954970583.jpg",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Android",
+        "description": "Compile HTML, screenshots, or raw rambles into signed Android APKs, release keystores, and Play Store AAB bundles with 77 native hardware bridges and zero WebView.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    },
+    "/apk.html": {
+      "title": "Mach APK — Turn prompts and HTML into signed Android apps",
+      "description": "Convert HTML, screenshots, or voice rambles into signed Android APKs and Play Store AAB bundles via https://agent.getmach.cloud/mcp. Powered by 77 native bridges, not a WebView.",
+      "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_apk_1796954970583.jpg",
+      "tags": [
+        "Mach APK",
+        "HTML to APK",
+        "Signed AAB",
+        "Android Keystore",
+        "77 native bridges",
+        "Biometrics lock",
+        "Wi-Fi Direct APK"
+      ],
+      "canonical": "https://moonlander.getmach.cloud/apk.html",
+      "structuredData": {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Mach APK",
+        "url": "https://moonlander.getmach.cloud/apk.html",
+        "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_apk_1796954970583.jpg",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Android",
+        "description": "Compile HTML, screenshots, or raw rambles into signed Android APKs, release keystores, and Play Store AAB bundles with 77 native hardware bridges and zero WebView.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    },
+    "/explore": {
+      "title": "Explore — Mach for UI",
+      "description": "Interactive UI components ready for React, HTML, and Figma. Inspect live previews and copy clean code.",
+      "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_home_1796954972466.jpg",
+      "canonical": "https://moonlander.getmach.cloud/explore.html"
+    },
+    "/explore.html": {
+      "title": "Explore — Mach for UI",
+      "description": "Interactive UI components ready for React, HTML, and Figma. Inspect live previews and copy clean code.",
+      "image": "https://moonlander.getmach.cloud/src/assets/images/og_mach_home_1796954972466.jpg",
+      "canonical": "https://moonlander.getmach.cloud/explore.html"
+    }
+  }
+}
