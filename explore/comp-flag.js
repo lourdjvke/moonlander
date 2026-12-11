@@ -461,12 +461,12 @@ void main(){
       const code = (iso || "us").toLowerCase().trim();
       const urls = [
         "https://flagcdn.com/" + code + ".svg",
-        "/media/flags/" + code + ".svg",
-        "https://mach-components-db.codalchemy.workers.dev/flags/" + code + ".svg"
+        "https://mach-components-db.codalchemy.workers.dev/flags/" + code + ".svg",
+        "/media/flags/" + code + ".svg"
       ];
       for (const u of urls) {
         try {
-          const res = await fetch(u);
+          const res = await fetch(u, { mode: "cors" });
           if (res.ok) {
             const txt = await res.text();
             if (txt && txt.includes("<svg")) return txt;
@@ -483,8 +483,18 @@ void main(){
       if (!made) {
         made = (async () => {
           const text = await this.loadSvgText(iso);
-          const sized = /<svg[^>]*\swidth=/.test(text) ? text : text.replace("<svg", '<svg width="640" height="480"');
-          const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml" })), img = new Image();
+          const svgStart = text.indexOf("<svg");
+          const cleanText = svgStart > 0 ? text.slice(svgStart) : text;
+          const openMatch = cleanText.match(/<svg\\b([^>]*)>/i);
+          let sized = cleanText;
+          if (openMatch) {
+            let attrs = openMatch[1];
+            if (!/\\bxmlns\\s*=/i.test(attrs)) attrs += ' xmlns="http://www.w3.org/2000/svg"';
+            if (!/\\bwidth\\s*=/i.test(attrs)) attrs += ' width="640"';
+            if (!/\\bheight\\s*=/i.test(attrs)) attrs += ' height="480"';
+            sized = cleanText.slice(0, openMatch.index) + "<svg" + attrs + ">" + cleanText.slice(openMatch.index + openMatch[0].length);
+          }
+          const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml;charset=utf-8" })), img = new Image();
           img.crossOrigin = "anonymous";
           try {
             await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
@@ -729,7 +739,7 @@ void main(){
         row.setAttribute("aria-selected", String(item.country.iso === flag));
         row.dataset.iso = item.country.iso;
         if (top >= 0 && i >= top && i < top + 7) { row.dataset.in = ""; row.style.setProperty("--i", String(i - top)); }
-        row.innerHTML = \`<img src="\${src(item.country.iso)}" alt="" width="28" height="21" loading="lazy" decoding="async" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='/media/flags/'+(this.parentElement.dataset.iso||'').toLowerCase()+'.svg'}"><span class="ul-flag-name">\${item.name}</span><span class="ul-flag-dial">+\${item.country.dial}</span>\` +
+        row.innerHTML = \`<img src="\${src(item.country.iso)}" alt="" width="28" height="21" loading="lazy" decoding="async" onerror="var c=(this.parentElement.dataset.iso||'').toLowerCase();if(!this.dataset.f){this.dataset.f='1';this.src='https://mach-components-db.codalchemy.workers.dev/flags/'+c+'.svg'}else if(this.dataset.f==='1'){this.dataset.f='2';this.src='/media/flags/'+c+'.svg'}"><span class="ul-flag-name">\${item.name}</span><span class="ul-flag-dial">+\${item.country.dial}</span>\` +
           (item.country.iso === flag ? '<svg class="ul-flag-tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>' : "");
         frag.appendChild(row);
       });
