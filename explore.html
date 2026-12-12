@@ -277,7 +277,20 @@ function needsViewportStage(comp, id) {
   const isLg = comp?.collection === 'liquid-glass' || String(id || '').startsWith('lg-');
   if (!isLg) return false;
   const css = String(comp?.css || '');
+  if (/(?:^|[}\s,])(?:html|body)(?:\s*,\s*(?:html|body))*\s*\{[^}]*(?:overflow|height\s*:\s*100|background|color\s*:|position\s*:)/im.test(css)) {
+    return true;
+  }
   return /position\s*:\s*fixed/i.test(css) && !/\[data-di-scoped\]/.test(css);
+}
+
+function stripLocalCssImports(css) {
+  return String(css || '').replace(/@import\s+(?:url\()?["']?\.\/(?:style|effect)\.css["']?\)?\s*;?/gi, '');
+}
+
+function sanitizeInlineCss(css) {
+  return stripLocalCssImports(css)
+    .replace(/(?:^|(?<=[\n}]))\s*(?:html|body)(?:\s*,\s*(?:html|body))*\s*\{[^}]*\}/gi, '')
+    .replace(/(?:^|(?<=[\n}]))\s*\*(?:\s*::?(?:before|after))?(?:\s*,\s*\*(?:\s*::?(?:before|after))?)*\s*\{[^}]*\}/gi, '');
 }
 
 window.__machScope = sel => document.querySelector(sel) || document;
@@ -307,6 +320,7 @@ function buildSandboxDoc(comp, { embedded = false } = {}) {
   const isModule = Boolean(comp.effectModule || /^\s*import\s/m.test(comp.js || ''));
   const scriptCode = isModule ? resolveModuleJs(comp) : String(comp.js || '');
   const safeScript = scriptCode.replace(/<\/script/gi, '<\\/script');
+  const cleanCss = stripLocalCssImports(comp.css);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -335,7 +349,8 @@ function buildSandboxDoc(comp, { embedded = false } = {}) {
   button, input { font: inherit; color: inherit; }
   .ul-flag-field { transition: translate .5s cubic-bezier(.2, .9, .25, 1); }
   body:has(.ul-flag-field[data-open]) .ul-flag-field { translate: 0 -130px; }
-  ${comp.css}
+  ${cleanCss}
+  ${embedded ? '.metal-stage { min-height: 100% !important; }' : ''}
 </style>
 </head>
 <body>
@@ -562,7 +577,7 @@ function mountRegistry(order, items) {
     if (!comp) return;
     const isIsolated = needsViewportStage(comp, id);
     if (!isIsolated) {
-      cssBundle += `\n/* ${id} */\n${comp.css}\n`;
+      cssBundle += `\n/* ${id} */\n${sanitizeInlineCss(comp.css)}\n`;
     } else {
       isolatedIds.add(id);
     }
