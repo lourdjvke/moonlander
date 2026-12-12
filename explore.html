@@ -527,9 +527,9 @@ function buildSandboxDoc(comp, { embedded = false } = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="${baseHref}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${embedded ? '' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">`}
 <style>
   :root { --lab-card: #f6f6f6; }
   * { box-sizing: border-box; margin: 0; }
