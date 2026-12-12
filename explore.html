@@ -280,24 +280,25 @@ function needsViewportStage(comp, id) {
   return /position\s*:\s*fixed/i.test(css) && !/\[data-di-scoped\]/.test(css);
 }
 
+window.__machScope = sel => document.querySelector(sel) || document;
+
 function resolveModuleJs(comp, scopeSelector) {
   let code = String(comp.js || '');
   if (comp.effectModule) {
     code = code.replace(/(['"])\.\/effect\.js\1/g, JSON.stringify(comp.effectModule));
   }
   if (scopeSelector) {
-    const scopeExpr = `(document.querySelector(${JSON.stringify(scopeSelector)}) || document)`;
-    if (comp.id === 'lg-sweep') {
-      code = code.replace(
-        "document.addEventListener('pointerdown'",
-        `${scopeExpr}.addEventListener('pointerdown'`
-      );
-    }
+    const scopeExpr = `window.__machScope(${JSON.stringify(scopeSelector)})`;
     code = code
       .replace(/\bdocument\.querySelectorAll\(/g, `${scopeExpr}.querySelectorAll(`)
       .replace(/\bdocument\.querySelector\(/g, `${scopeExpr}.querySelector(`)
       .replace(/\bdocument\.getElementById\(([^)]+)\)/g, `${scopeExpr}.querySelector('#' + ($1))`)
       .replace(/\b(init[A-Za-z0-9_]*)\(\s*document\s*\)/g, `$1(${scopeExpr})`);
+    if (comp.id === 'lg-sweep') {
+      code = code
+        .replace("document.addEventListener('pointerdown'", "stage.addEventListener('click'")
+        .replace(/\binitSweepDemo\(\)/g, `initSweepDemo(${scopeExpr})`);
+    }
   }
   return code;
 }
