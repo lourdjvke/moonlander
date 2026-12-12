@@ -783,6 +783,18 @@ function mountCard(card) {
   if (isolatedIds.has(id)) {
     const frame = card.querySelector('.card-stage-frame');
     if (frame && !frame.hasAttribute('srcdoc')) {
+      frame.onload = () => {
+        const wakeGlass = () => {
+          try {
+            frame.contentWindow?.dispatchEvent(new Event('resize'));
+            frame.contentDocument?.querySelectorAll('[data-glass-host]').forEach(el => {
+              el.dispatchEvent(new Event('glass-measure'));
+            });
+          } catch (_) {}
+        };
+        requestAnimationFrame(wakeGlass);
+        setTimeout(wakeGlass, 180);
+      };
       frame.srcdoc = buildSandboxDoc({ id, ...comp }, { embedded: true });
     }
     return;
@@ -824,6 +836,7 @@ function unloadCardFrame(card) {
   if (!isolatedIds.has(id)) return;
   const frame = card.querySelector('.card-stage-frame');
   if (frame && frame.hasAttribute('srcdoc')) {
+    frame.onload = null;
     frame.removeAttribute('srcdoc');
   }
 }
@@ -832,7 +845,7 @@ function mountVisibleCards() {
   const vh = window.innerHeight || 900;
   $$('#grid .c:not(.hidden)').forEach(card => {
     const r = card.getBoundingClientRect();
-    if (r.bottom >= -260 && r.top <= vh + 260) mountCard(card);
+    if (r.bottom >= -180 && r.top <= vh + 180) mountCard(card);
   });
 }
 
@@ -891,13 +904,13 @@ function mountRegistry(order, items) {
     entries.forEach(entry => {
       if (entry.isIntersecting) mountCard(entry.target);
     });
-  }, { rootMargin: '260px 0px' });
+  }, { rootMargin: '180px 0px' });
 
   unloadObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) unloadCardFrame(entry.target);
     });
-  }, { rootMargin: '650px 0px' });
+  }, { rootMargin: '360px 0px' });
 
   $$('#grid .c').forEach(card => {
     mountObserver.observe(card);
